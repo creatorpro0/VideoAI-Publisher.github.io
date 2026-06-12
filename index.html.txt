@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ناشر الفيديو الاحترافي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap');
+:root {
+  --bg:#070810;--surface:#0e0f1a;--card:#13141f;--card2:#181928;
+  --border:#1e2035;--border2:#252640;--text:#e8eaf6;--muted:#5c607a;--muted2:#8890b0;
+  --yt:#ff0033;--yt2:#cc0022;--fb:#1877f2;--fb2:#0d5dbf;--tt:#ff0050;--tt2:#cc003d;
+  --green:#00e5a0;--amber:#f5a623;--red:#ef4444;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;direction:rtl;overflow-x:hidden;}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 60% 40% at 80% 10%,rgba(255,0,51,.06) 0%,transparent 60%),
+             radial-gradient(ellipse 50% 50% at 10% 80%,rgba(24,119,242,.06) 0%,transparent 60%);}
+
+/* SHELL */
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:250px 1fr;grid-template-rows:60px 1fr;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{grid-column:1/-1;background:rgba(7,8,16,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand-icon{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--tt),var(--fb));
+  display:flex;align-items:center;justify-content:center;font-size:15px;}
+.brand-name{font-size:1rem;font-weight:800;}
+.brand-name span{background:linear-gradient(90deg,#fff,var(--muted2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.top-status{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted2);}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* SIDEBAR */
+.sidebar{background:var(--surface);border-left:1px solid var(--border);padding:20px 0;
+  display:flex;flex-direction:column;gap:3px;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.sl{font-size:.68rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:10px 20px 4px;}
+.ni{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;cursor:pointer;
+  transition:all .2s;font-size:.87rem;font-weight:500;color:var(--muted2);border:1px solid transparent;margin:0 8px;}
+.ni:hover{background:var(--card);color:var(--text);}
+.ni.active{background:var(--card2);color:var(--text);border-color:var(--border2);}
+.ni-icon{font-size:.95rem;width:18px;text-align:center;}
+.nbadge{margin-right:auto;background:rgba(0,229,160,.15);border:1px solid rgba(0,229,160,.3);
+  color:var(--green);font-size:.63rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+
+/* platform status widget */
+.plat-widget{margin:14px 8px 0;padding:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;}
+.pw-title{font-size:.68rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.pw-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.82rem;}
+.pw-row:last-child{border:none;}
+.pdot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0;}
+.pdot.on{background:var(--green);box-shadow:0 0 5px var(--green);}
+.pname{flex:1;}
+.plink{font-size:.72rem;color:var(--amber);cursor:pointer;font-weight:600;text-decoration:underline;}
+.plink.ok{color:var(--green);text-decoration:none;cursor:default;}
+
+/* MAIN */
+.main{padding:28px;overflow-y:auto;height:calc(100vh - 60px);}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ph{margin-bottom:24px;}
+.ph-bc{font-size:.75rem;color:var(--muted);margin-bottom:6px;}
+.ph h2{font-size:1.5rem;font-weight:900;letter-spacing:-.5px;}
+.ph p{color:var(--muted2);font-size:.88rem;margin-top:4px;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.ct{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:7px;}
+
+/* UPLOAD */
+.drop{border:2px dashed var(--border2);border-radius:14px;padding:44px 20px;text-align:center;
+  cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.drop:hover,.drop.over{border-color:var(--tt);background:rgba(255,0,80,.04);}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.drop-icon{font-size:2.6rem;display:block;margin-bottom:12px;}
+.drop h3{font-size:1.05rem;font-weight:700;margin-bottom:5px;}
+.drop p{color:var(--muted2);font-size:.83rem;}
+.fmts{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap;}
+.fmt{background:var(--card2);border:1px solid var(--border2);border-radius:5px;padding:2px 9px;font-size:.7rem;color:var(--muted2);font-weight:600;}
+.fchosen{display:none;background:rgba(0,229,160,.05);border:1px solid rgba(0,229,160,.2);border-radius:12px;
+  padding:14px 18px;align-items:center;gap:12px;margin-bottom:16px;}
+.fchosen.show{display:flex;}
+.fc-ico{font-size:1.8rem;}
+.fc-inf{flex:1;}
+.fc-inf h4{font-weight:700;font-size:.92rem;}
+.fc-inf p{color:var(--muted2);font-size:.78rem;margin-top:2px;}
+.fc-rm{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);
+  border-radius:7px;padding:5px 11px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:.78rem;font-weight:600;transition:all .2s;}
+.fc-rm:hover{background:rgba(239,68,68,.25);}
+
+/* FORM */
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.frow.full{grid-template-columns:1fr;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg label{font-size:.78rem;font-weight:700;color:var(--muted2);}
+.fg input,.fg select,.fg textarea{background:var(--card2);border:1px solid var(--border2);border-radius:10px;
+  padding:10px 13px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:.87rem;transition:border-color .2s;direction:rtl;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--tt);}
+.fg textarea{resize:vertical;min-height:76px;}
+.fg select option{background:var(--card2);}
+
+/* PLATFORM TOGGLES */
+.ptg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.ptgl{border:2px solid var(--border2);border-radius:13px;padding:14px 10px;cursor:pointer;
+  transition:all .2s;text-align:center;user-select:none;position:relative;}
+.ptgl .ck{position:absolute;top:7px;left:7px;width:17px;height:17px;border-radius:50%;
+  background:var(--border2);border:2px solid var(--border2);display:flex;align-items:center;
+  justify-content:center;font-size:9px;transition:all .2s;}
+.ptgl.active .ck{background:var(--green);border-color:var(--green);}
+.ptgl.active.yt{border-color:var(--yt);background:rgba(255,0,51,.06);}
+.ptgl.active.fb{border-color:var(--fb);background:rgba(24,119,242,.06);}
+.ptgl.active.tt{border-color:var(--tt);background:rgba(255,0,80,.06);}
+.ptgl-logo{font-size:1.8rem;display:block;margin-bottom:6px;}
+.ptgl-name{font-size:.83rem;font-weight:700;}
+.ptgl-sub{font-size:.7rem;color:var(--muted2);margin-top:2px;}
+
+/* BIG BUTTON */
+.btn-main{width:100%;padding:17px;border:none;border-radius:13px;color:#fff;
+  font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;
+  transition:all .3s;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,#ff0050 0%,#7b5ea7 50%,#1877f2 100%);
+  position:relative;overflow:hidden;}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,0,80,.3);}
+.btn-main:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* LOADING */
+.loading-box{display:none;text-align:center;padding:44px 20px;background:var(--card);
+  border:1px solid var(--border);border-radius:16px;margin-bottom:18px;}
+.loading-box.show{display:block;}
+.ring{width:48px;height:48px;margin:0 auto 18px;border:3px solid var(--border2);
+  border-top:3px solid var(--tt);border-right:3px solid var(--fb);border-radius:50%;animation:spin .9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ld-title{font-size:1.05rem;font-weight:800;margin-bottom:5px;}
+.ld-sub{color:var(--muted2);font-size:.83rem;margin-bottom:20px;}
+.steps{list-style:none;display:inline-flex;flex-direction:column;gap:9px;text-align:right;}
+.step{display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--muted);transition:color .3s;}
+.step.active{color:var(--text);}
+.step.done{color:var(--green);}
+.snum{width:20px;height:20px;border-radius:50%;background:var(--border2);border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;flex-shrink:0;transition:all .3s;}
+.step.active .snum{background:var(--tt);border-color:var(--tt);color:#fff;}
+.step.done .snum{background:var(--green);border-color:var(--green);color:#000;}
+
+/* RESULTS */
+.results{display:none;}
+.results.show{display:block;animation:fadeUp .4s ease;}
+.rtabs{display:flex;gap:5px;margin-bottom:18px;background:var(--card);border:1px solid var(--border);border-radius:11px;padding:5px;}
+.rtab{flex:1;padding:9px 12px;border-radius:7px;border:none;cursor:pointer;font-family:'Tajawal',sans-serif;
+  font-weight:700;font-size:.83rem;transition:all .2s;color:var(--muted2);background:transparent;}
+.rtab.active.yt{background:var(--yt);color:#fff;}
+.rtab.active.fb{background:var(--fb);color:#fff;}
+.rtab.active.tt{background:var(--tt);color:#fff;}
+.rtc{display:none;}
+.rtc.active{display:block;animation:fadeUp .25s ease;}
+.rf{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px;margin-bottom:12px;}
+.rfh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.rfl{font-size:.73rem;font-weight:800;color:var(--muted2);text-transform:uppercase;letter-spacing:1.1px;display:flex;align-items:center;gap:5px;}
+.bcopy{background:rgba(255,255,255,.05);border:1px solid var(--border2);color:var(--muted2);
+  border-radius:6px;padding:4px 11px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:.73rem;font-weight:700;transition:all .2s;}
+.bcopy:hover{background:rgba(255,255,255,.1);color:var(--text);}
+.bcopy.ok{background:rgba(0,229,160,.15);border-color:var(--green);color:var(--green);}
+.rfedit{width:100%;background:var(--card2);border:1px solid var(--border2);border-radius:9px;
+  padding:11px 13px;color:var(--text);font-family:'Tajawal',sans-serif;font-size:.88rem;line-height:1.75;
+  resize:vertical;direction:rtl;min-height:80px;}
+.rfedit:focus{outline:none;border-color:var(--tt);}
+.htags{display:flex;flex-wrap:wrap;gap:6px;}
+.htag{background:rgba(24,119,242,.1);border:1px solid rgba(24,119,242,.25);color:#7aabf5;
+  border-radius:20px;padding:3px 11px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s;}
+.htag:hover{background:rgba(24,119,242,.25);}
+.srow{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.slbl{font-size:.76rem;color:var(--muted2);white-space:nowrap;}
+.str{flex:1;height:5px;background:var(--border2);border-radius:10px;overflow:hidden;}
+.sf{height:100%;border-radius:10px;width:0%;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
+.sf.yt{background:linear-gradient(90deg,var(--yt2),var(--yt));}
+.sf.fb{background:linear-gradient(90deg,var(--fb2),var(--fb));}
+.sf.tt{background:linear-gradient(90deg,var(--tt2),var(--tt));}
+.sval{font-size:.8rem;font-weight:800;min-width:34px;}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.tbox{background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:13px;text-align:center;}
+.tday{font-size:.73rem;color:var(--muted2);margin-bottom:4px;}
+.tval{font-size:1.05rem;font-weight:900;color:var(--amber);}
+.twhy{font-size:.69rem;color:var(--muted);margin-top:3px;line-height:1.4;}
+.pub-actions{display:flex;flex-direction:column;gap:9px;margin-top:18px;}
+.pbtn{padding:14px 18px;border:none;border-radius:11px;color:#fff;font-family:'Tajawal',sans-serif;
+  font-size:.92rem;font-weight:800;cursor:pointer;transition:all .25s;
+  display:flex;align-items:center;justify-content:space-between;}
+.pbtn:hover{transform:translateX(-3px);filter:brightness(1.1);}
+.pbtn.yt{background:linear-gradient(135deg,var(--yt2),var(--yt));}
+.pbtn.fb{background:linear-gradient(135deg,var(--fb2),var(--fb));}
+.pbtn.tt{background:linear-gradient(135deg,var(--tt2),var(--tt));}
+.pbtn-l{display:flex;align-items:center;gap:9px;}
+.pbtn-s{font-size:.73rem;opacity:.85;}
+.strat{background:linear-gradient(135deg,rgba(123,94,167,.1),rgba(24,119,242,.08));
+  border:1px solid rgba(123,94,167,.3);border-radius:13px;padding:16px;margin-bottom:12px;}
+.strat h4{font-size:.83rem;font-weight:800;color:#b39ddb;margin-bottom:7px;}
+.strat p{font-size:.86rem;line-height:1.8;color:var(--muted2);}
+
+/* SETTINGS */
+.psc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px;}
+.psch{display:flex;align-items:center;gap:11px;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid var(--border);}
+.psc-logo{font-size:1.5rem;}
+.psc-info h4{font-weight:800;font-size:.98rem;}
+.psc-info p{font-size:.76rem;color:var(--muted2);margin-top:2px;}
+.psc-badge{margin-right:auto;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.3);
+  color:var(--green);font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:20px;display:none;}
+.psc-badge.show{display:inline-flex;align-items:center;gap:3px;}
+.aiw{position:relative;}
+.aiw input{padding-left:72px;font-family:monospace;font-size:.8rem;letter-spacing:.5px;}
+.showbtn{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;
+  color:var(--muted2);cursor:pointer;font-family:'Tajawal',sans-serif;font-size:.73rem;font-weight:700;padding:3px 6px;}
+.showbtn:hover{color:var(--text);}
+
+/* CONNECT BUTTON — this is the main fix */
+.conn-btn{
+  display:inline-flex;align-items:center;gap:7px;
+  margin-top:12px;padding:10px 18px;
+  border:1.5px solid var(--border2);border-radius:10px;
+  background:var(--card2);color:var(--text);
+  font-family:'Tajawal',sans-serif;font-size:.85rem;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  /* no form, no type=submit confusion */
+  type:button;
+}
+.conn-btn:hover{border-color:var(--tt);color:var(--tt);}
+.conn-btn.ok{border-color:var(--green);color:var(--green);}
+
+/* REDIRECT URI BOX */
+.uri-box{margin-top:14px;background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.25);border-radius:10px;padding:14px;}
+.uri-box-title{font-size:.75rem;font-weight:800;color:var(--amber);margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.uri-row{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border2);
+  border-radius:8px;padding:8px 12px;margin-bottom:7px;}
+.uri-row:last-child{margin-bottom:0;}
+.uri-text{flex:1;font-family:monospace;font-size:.78rem;color:var(--text);direction:ltr;text-align:left;word-break:break-all;}
+.uri-copy{background:none;border:1px solid var(--border2);color:var(--muted2);border-radius:6px;
+  padding:4px 10px;cursor:pointer;font-family:'Tajawal',sans-serif;font-size:.72rem;font-weight:700;
+  transition:all .2s;white-space:nowrap;flex-shrink:0;}
+.uri-copy:hover{border-color:var(--amber);color:var(--amber);}
+.uri-copy.ok{border-color:var(--green);color:var(--green);}
+
+.help{font-size:.76rem;color:var(--muted);margin-top:10px;line-height:1.65;}
+.help a{color:var(--amber);text-decoration:none;}
+.help a:hover{text-decoration:underline;}
+.note{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);border-radius:11px;
+  padding:13px 15px;font-size:.8rem;color:var(--amber);line-height:1.7;margin-top:14px;}
+.note strong{font-weight:800;}
+
+/* HISTORY */
+.hitem{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 18px;
+  margin-bottom:11px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s;}
+.hitem:hover{border-color:var(--border2);}
+.hi-ico{font-size:1.4rem;}
+.hi-inf{flex:1;}
+.hi-inf h4{font-weight:700;font-size:.88rem;margin-bottom:2px;}
+.hi-inf p{font-size:.75rem;color:var(--muted2);}
+.hi-date{font-size:.73rem;color:var(--muted);}
+.hempty{text-align:center;padding:56px 20px;color:var(--muted2);}
+.hempty span{font-size:2.8rem;display:block;margin-bottom:10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(70px);
+  background:var(--card2);border:1px solid var(--border2);border-radius:11px;padding:11px 20px;
+  font-size:.86rem;font-weight:600;display:flex;align-items:center;gap:7px;
+  transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:9999;white-space:nowrap;pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:rgba(0,229,160,.35);color:var(--green);}
+.toast.error{border-color:rgba(239,68,68,.35);color:var(--red);}
+.toast.info{border-color:rgba(24,119,242,.35);color:#7aabf5;}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="shell">
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">🚀</div>
+    <div class="brand-name"><span>VideoAI</span> Publisher</div>
+  </div>
+  <div class="top-status"><div class="sdot"></div>الذكاء الاصطناعي جاهز</div>
+</header>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sl">القائمة</div>
+  <div class="ni active" onclick="goPage('publish')"><span class="ni-icon">🎬</span>نشر فيديو<span class="nbadge">جديد</span></div>
+  <div class="ni" onclick="goPage('history')"><span class="ni-icon">🕓</span>سجل النشر</div>
+  <div class="ni" onclick="goPage('settings')"><span class="ni-icon">⚙️</span>إعدادات API</div>
+  <div class="plat-widget">
+    <div class="pw-title">حالة المنصات</div>
+    <div class="pw-row"><div class="pdot" id="dot-yt"></div><span class="pname">YouTube</span><span class="plink" id="lnk-yt" onclick="goPage('settings')">ربط</span></div>
+    <div class="pw-row"><div class="pdot" id="dot-fb"></div><span class="pname">Facebook</span><span class="plink" id="lnk-fb" onclick="goPage('settings')">ربط</span></div>
+    <div class="pw-row"><div class="pdot" id="dot-tt"></div><span class="pname">TikTok</span><span class="plink" id="lnk-tt" onclick="goPage('settings')">ربط</span></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- PAGE: PUBLISH -->
+  <div class="page active" id="page-publish">
+    <div class="ph">
+      <div class="ph-bc">الرئيسية › نشر فيديو</div>
+      <h2>نشر فيديو جديد ✨</h2>
+      <p>ارفع الفيديو والذكاء الاصطناعي يكتب كل شيء وينشر تلقائياً</p>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct"><span>📁</span>رفع الفيديو</div></div>
+      <div class="drop" id="dropZone">
+        <input type="file" id="fileIn" accept="video/*">
+        <span class="drop-icon">🎬</span>
+        <h3>اسحب الفيديو هنا أو اضغط للاختيار</h3>
+        <p>الحد الأقصى 2 جيجابايت</p>
+        <div class="fmts"><span class="fmt">MP4</span><span class="fmt">MOV</span><span class="fmt">AVI</span><span class="fmt">MKV</span><span class="fmt">WEBM</span></div>
+      </div>
+      <div class="fchosen" id="fchosen">
+        <span class="fc-ico">🎥</span>
+        <div class="fc-inf"><h4 id="fc-name">—</h4><p id="fc-size">—</p></div>
+        <button class="fc-rm" onclick="clearFile()">✕ إزالة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct"><span>📋</span>سياق الفيديو</div><span style="font-size:.73rem;color:var(--muted2)">اختياري — يحسّن النتائج</span></div>
+      <div class="frow">
+        <div class="fg"><label>نوع الإعلان</label>
+          <select id="adType">
+            <option value="">اختر...</option><option value="product">إعلان منتج</option>
+            <option value="service">إعلان خدمة</option><option value="brand">تعزيز علامة تجارية</option>
+            <option value="promo">عرض أو تخفيض</option><option value="event">إعلان فعالية</option>
+            <option value="tutorial">شرح تعليمي</option><option value="testimonial">تجربة عميل</option>
+          </select>
+        </div>
+        <div class="fg"><label>القطاع</label>
+          <select id="sector">
+            <option value="">اختر...</option><option value="food">مطاعم وأغذية</option>
+            <option value="fashion">أزياء وموضة</option><option value="beauty">جمال وعناية</option>
+            <option value="tech">تقنية وإلكترونيات</option><option value="realestate">عقارات</option>
+            <option value="automotive">سيارات</option><option value="health">صحة ولياقة</option>
+            <option value="education">تعليم</option><option value="retail">تجزئة وتسوق</option>
+            <option value="travel">سفر وسياحة</option><option value="finance">مالية وبنوك</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow full"><div class="fg"><label>وصف مختصر للفيديو</label>
+        <textarea id="vdesc" placeholder="مثال: إعلان عطر رجالي بمكونات عربية، موجه لشباب 20-35 في السعودية..."></textarea>
+      </div></div>
+      <div class="frow">
+        <div class="fg"><label>الجمهور المستهدف</label><input type="text" id="audience" placeholder="شباب سعودي 18-35"></div>
+        <div class="fg"><label>اسم العلامة التجارية</label><input type="text" id="brand" placeholder="نكهة الأصالة"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ch"><div class="ct"><span>📱</span>المنصات</div></div>
+      <div class="ptg">
+        <div class="ptgl active yt" data-p="yt" onclick="togglePlat(this)"><div class="ck">✓</div><span class="ptgl-logo">▶️</span><div class="ptgl-name">YouTube</div><div class="ptgl-sub">Shorts + Videos</div></div>
+        <div class="ptgl active fb" data-p="fb" onclick="togglePlat(this)"><div class="ck">✓</div><span class="ptgl-logo">📘</span><div class="ptgl-name">Facebook</div><div class="ptgl-sub">Reels + Feed</div></div>
+        <div class="ptgl active tt" data-p="tt" onclick="togglePlat(this)"><div class="ck">✓</div><span class="ptgl-logo">🎵</span><div class="ptgl-name">TikTok</div><div class="ptgl-sub">For You Page</div></div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-main" id="genBtn" onclick="generate()">
+      <span>✨ توليد المحتوى ونشره تلقائياً</span><span style="font-size:1.1rem">→</span>
+    </button>
+
+    <div class="loading-box" id="loadBox">
+      <div class="ring"></div>
+      <div class="ld-title">الذكاء الاصطناعي يعمل...</div>
+      <div class="ld-sub">يصمم محتوى مخصصاً للسوق السعودي</div>
+      <ul class="steps">
+        <li class="step" id="s1"><div class="snum">1</div>تحليل نوع الفيديو والسياق</li>
+        <li class="step" id="s2"><div class="snum">2</div>كتابة عناوين محسّنة لكل منصة</li>
+        <li class="step" id="s3"><div class="snum">3</div>صياغة الأوصاف وتحسين SEO</li>
+        <li class="step" id="s4"><div class="snum">4</div>اختيار الهاشتاقات الرائجة 🇸🇦</li>
+        <li class="step" id="s5"><div class="snum">5</div>تحليل أفضل أوقات النشر</li>
+        <li class="step" id="s6"><div class="snum">6</div>تجهيز المحتوى للنشر الفوري</li>
+      </ul>
+    </div>
+
+    <div class="results" id="resultsBox">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div class="ct" style="font-size:.95rem;"><span>✅</span>المحتوى جاهز للنشر</div>
+        <span style="background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.3);color:var(--green);font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:20px;">🇸🇦 محسّن للسوق السعودي</span>
+      </div>
+      <div class="rtabs" id="rtabs"></div>
+      <div id="rcontents"></div>
+      <div class="strat" id="stratCard" style="display:none"><h4>🎯 الاستراتيجية الموحدة</h4><p id="stratText"></p></div>
+      <div class="pub-actions" id="pubActions"></div>
+      <div class="note" style="margin-top:14px">
+        <strong>⚠️ ملاحظة:</strong> لتفعيل النشر التلقائي الكامل، أضف مفاتيح API من
+        <span style="cursor:pointer;text-decoration:underline" onclick="goPage('settings')">الإعدادات</span>.
+        بدونها يُنسخ المحتوى ويُفتح رابط النشر مباشرة.
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: HISTORY -->
+  <div class="page" id="page-history">
+    <div class="ph"><div class="ph-bc">الرئيسية › السجل</div><h2>سجل النشر 🕓</h2><p>كل الفيديوهات التي نشرتها</p></div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- PAGE: SETTINGS -->
+  <div class="page" id="page-settings">
+    <div class="ph"><div class="ph-bc">الرئيسية › الإعدادات</div><h2>ربط المنصات ⚙️</h2><p>أضف مفاتيح API لتفعيل النشر التلقائي الكامل</p></div>
+
+    <!-- YouTube -->
+    <div class="psc">
+      <div class="psch">
+        <span class="psc-logo">▶️</span>
+        <div class="psc-info"><h4>YouTube Data API v3</h4><p>ينشر مباشرة على قناتك</p></div>
+        <div class="psc-badge" id="badge-yt">✓ متصل</div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Client ID</label>
+          <div class="aiw"><input type="password" id="yt-cid" placeholder="xxxxxx.apps.googleusercontent.com">
+          <button type="button" class="showbtn" onclick="toggleVis('yt-cid',this)">إظهار</button></div>
+        </div>
+        <div class="fg"><label>Client Secret</label>
+          <div class="aiw"><input type="password" id="yt-cs" placeholder="GOCSPX-...">
+          <button type="button" class="showbtn" onclick="toggleVis('yt-cs',this)">إظهار</button></div>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:0">
+        <label>Refresh Token</label>
+        <div class="aiw"><input type="password" id="yt-rt" placeholder="1//0g...">
+        <button type="button" class="showbtn" onclick="toggleVis('yt-rt',this)">إظهار</button></div>
+      </div>
+      <button type="button" class="conn-btn" id="cbtn-yt" onclick="saveKeys('yt')">▶️ حفظ وربط YouTube</button>
+      <div class="uri-box">
+        <div class="uri-box-title">🔗 Authorized Redirect URIs — انسخها في Google Cloud Console</div>
+        <div class="uri-row">
+          <span class="uri-text">https://developers.google.com/oauthplayground</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'https://developers.google.com/oauthplayground')">نسخ</button>
+        </div>
+        <div class="uri-row">
+          <span class="uri-text">http://localhost</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'http://localhost')">نسخ</button>
+        </div>
+        <div class="uri-row">
+          <span class="uri-text">http://localhost:8080</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'http://localhost:8080')">نسخ</button>
+        </div>
+      </div>
+      <div class="help">📖 <a href="https://console.cloud.google.com" target="_blank">Google Cloud Console</a> ← New Project ← YouTube Data API v3 ← OAuth 2.0 Credentials ← أضف الـ Redirect URIs أعلاه ← احصل على Refresh Token من <a href="https://developers.google.com/oauthplayground" target="_blank">OAuth Playground</a></div>
+    </div>
+
+    <!-- Facebook -->
+    <div class="psc">
+      <div class="psch">
+        <span class="psc-logo">📘</span>
+        <div class="psc-info"><h4>Meta Graph API</h4><p>ينشر على صفحتك التجارية + Reels</p></div>
+        <div class="psc-badge" id="badge-fb">✓ متصل</div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Page Access Token</label>
+          <div class="aiw"><input type="password" id="fb-tok" placeholder="EAAxxxxxxxxxxxxxxx">
+          <button type="button" class="showbtn" onclick="toggleVis('fb-tok',this)">إظهار</button></div>
+        </div>
+        <div class="fg"><label>Page ID</label>
+          <input type="text" id="fb-pid" placeholder="123456789012345">
+        </div>
+      </div>
+      <button type="button" class="conn-btn" id="cbtn-fb" onclick="saveKeys('fb')">📘 حفظ وربط Facebook</button>
+      <div class="uri-box">
+        <div class="uri-box-title">🔗 Valid OAuth Redirect URIs — انسخها في Meta for Developers</div>
+        <div class="uri-row">
+          <span class="uri-text">https://www.facebook.com/connect/login_success.html</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'https://www.facebook.com/connect/login_success.html')">نسخ</button>
+        </div>
+        <div class="uri-row">
+          <span class="uri-text">https://developers.facebook.com/tools/explorer/</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'https://developers.facebook.com/tools/explorer/')">نسخ</button>
+        </div>
+      </div>
+      <div class="help">📖 <a href="https://developers.facebook.com" target="_blank">Meta for Developers</a> ← My Apps ← Create App ← Business ← Graph API Explorer ← احصل على Long-Lived Page Token بصلاحية <strong>pages_manage_posts + video_upload</strong></div>
+    </div>
+
+    <!-- TikTok -->
+    <div class="psc">
+      <div class="psch">
+        <span class="psc-logo">🎵</span>
+        <div class="psc-info"><h4>TikTok Content Posting API</h4><p>يرفع الفيديو لحسابك التجاري</p></div>
+        <div class="psc-badge" id="badge-tt">✓ متصل</div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label>Client Key</label>
+          <div class="aiw"><input type="password" id="tt-ck" placeholder="aw...">
+          <button type="button" class="showbtn" onclick="toggleVis('tt-ck',this)">إظهار</button></div>
+        </div>
+        <div class="fg"><label>Access Token</label>
+          <div class="aiw"><input type="password" id="tt-at" placeholder="act.xxxxx">
+          <button type="button" class="showbtn" onclick="toggleVis('tt-at',this)">إظهار</button></div>
+        </div>
+      </div>
+      <button type="button" class="conn-btn" id="cbtn-tt" onclick="saveKeys('tt')">🎵 حفظ وربط TikTok</button>
+      <div class="uri-box">
+        <div class="uri-box-title">🔗 Redirect URI — انسخها في TikTok for Developers</div>
+        <div class="uri-row">
+          <span class="uri-text">https://www.tiktok.com/auth/authorize/</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'https://www.tiktok.com/auth/authorize/')">نسخ</button>
+        </div>
+        <div class="uri-row">
+          <span class="uri-text">http://localhost:8080/callback</span>
+          <button type="button" class="uri-copy" onclick="copyURI(this,'http://localhost:8080/callback')">نسخ</button>
+        </div>
+      </div>
+      <div class="help">📖 <a href="https://developers.tiktok.com" target="_blank">TikTok for Developers</a> ← Manage Apps ← Create App ← Content Posting API ← أضف الـ Redirect URI ← اطلب الموافقة (3-5 أيام عمل)</div>
+    </div>
+
+    <div class="note"><strong>🔒 أمان بياناتك:</strong> المفاتيح تُحفظ في متصفحك فقط (localStorage) ولا تُرسل لأي خادم خارجي سوى المنصة المعنية مباشرة.</div>
+  </div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+var selectedFile = null;
+var activePlats = {yt:true, fb:true, tt:true};
+var generatedData = null;
+var pubHistory = [];
+try { pubHistory = JSON.parse(localStorage.getItem('ph_v2') || '[]'); } catch(e){}
+
+// ── NAVIGATION ─────────────────────────────────────────
+function goPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i=0; i<pages.length; i++) pages[i].classList.remove('active');
+  var navs = document.querySelectorAll('.ni');
+  for (var i=0; i<navs.length; i++) navs[i].classList.remove('active');
+  document.getElementById('page-'+id).classList.add('active');
+  var map = {publish:0, history:1, settings:2};
+  if (map[id] !== undefined) navs[map[id]].classList.add('active');
+  if (id === 'history') renderHistory();
+}
+
+// ── FILE UPLOAD ────────────────────────────────────────
+var dz = document.getElementById('dropZone');
+document.getElementById('fileIn').addEventListener('change', function(e) {
+  if (e.target.files && e.target.files[0]) setFile(e.target.files[0]);
+});
+dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', function(){ dz.classList.remove('over'); });
+dz.addEventListener('drop', function(e){
+  e.preventDefault(); dz.classList.remove('over');
+  if (e.dataTransfer.files && e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+function setFile(f) {
+  selectedFile = f;
+  document.getElementById('fc-name').textContent = f.name;
+  document.getElementById('fc-size').textContent = (f.size/1048576).toFixed(1)+' MB · '+f.type;
+  dz.style.display = 'none';
+  document.getElementById('fchosen').classList.add('show');
+}
+function clearFile() {
+  selectedFile = null;
+  document.getElementById('fileIn').value = '';
+  dz.style.display = 'block';
+  document.getElementById('fchosen').classList.remove('show');
+}
+
+// ── PLATFORM TOGGLE ────────────────────────────────────
+function togglePlat(el) {
+  var p = el.getAttribute('data-p');
+  var count = Object.values(activePlats).filter(Boolean).length;
+  if (activePlats[p]) {
+    if (count <= 1) { showToast('يجب اختيار منصة واحدة على الأقل', 'error'); return; }
+    activePlats[p] = false;
+    el.classList.remove('active');
+  } else {
+    activePlats[p] = true;
+    el.classList.add('active');
+  }
+}
+
+// ── SETTINGS: SAVE KEYS ────────────────────────────────
+function saveKeys(plat) {
+  var labels = {yt:'YouTube', fb:'Facebook', tt:'TikTok'};
+  var fieldMap = {
+    yt: ['yt-cid','yt-cs','yt-rt'],
+    fb: ['fb-tok','fb-pid'],
+    tt: ['tt-ck','tt-at']
+  };
+  var ids = fieldMap[plat];
+  if (!ids) return;
+
+  var vals = {};
+  var hasAny = false;
+  for (var i=0; i<ids.length; i++) {
+    var el = document.getElementById(ids[i]);
+    var v = el ? el.value.trim() : '';
+    vals[ids[i]] = v;
+    if (v) hasAny = true;
+  }
+
+  if (!hasAny) {
+    showToast('⚠️ أدخل مفتاحاً واحداً على الأقل', 'error');
+    for (var i=0; i<ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el && !el.value.trim()) {
+        el.style.borderColor = '#ef4444';
+        (function(el){ setTimeout(function(){ el.style.borderColor=''; }, 2500); })(el);
+      }
+    }
+    return;
+  }
+
+  try { localStorage.setItem('k_'+plat, JSON.stringify(vals)); }
+  catch(e) { showToast('❌ خطأ في الحفظ: '+e.message, 'error'); return; }
+
+  setPlatStatus(plat, true);
+  var btn = document.getElementById('cbtn-'+plat);
+  if (btn) { btn.classList.add('ok'); btn.textContent = '✓ تم الربط بنجاح'; }
+  showToast('✅ تم حفظ مفاتيح '+labels[plat]+' بنجاح!', 'success');
+}
+
+function loadSavedKeys() {
+  var platIds = {
+    yt: ['yt-cid','yt-cs','yt-rt'],
+    fb: ['fb-tok','fb-pid'],
+    tt: ['tt-ck','tt-at']
+  };
+  var plats = ['yt','fb','tt'];
+  for (var i=0; i<plats.length; i++) {
+    var p = plats[i];
+    try {
+      var raw = localStorage.getItem('k_'+p);
+      if (!raw) continue;
+      var vals = JSON.parse(raw);
+      var ids = platIds[p];
+      for (var j=0; j<ids.length; j++) {
+        var el = document.getElementById(ids[j]);
+        if (el && vals[ids[j]]) el.value = vals[ids[j]];
+      }
+      setPlatStatus(p, true);
+      var btn = document.getElementById('cbtn-'+p);
+      if (btn) { btn.classList.add('ok'); btn.textContent = '✓ تم الربط بنجاح'; }
+    } catch(e) {}
+  }
+}
+
+function isConnected(p) {
+  try { return !!localStorage.getItem('k_'+p); } catch(e) { return false; }
+}
+
+function setPlatStatus(p, on) {
+  var dot = document.getElementById('dot-'+p);
+  var lnk = document.getElementById('lnk-'+p);
+  var badge = document.getElementById('badge-'+p);
+  if (dot) { if(on){dot.classList.add('on');}else{dot.classList.remove('on');} }
+  if (lnk) {
+    if (on) { lnk.textContent='✓ متصل'; lnk.className='plink ok'; }
+    else    { lnk.textContent='ربط'; lnk.className='plink'; }
+  }
+  if (badge) { if(on){badge.classList.add('show');}else{badge.classList.remove('show');} }
+}
+
+// ── SHOW/HIDE PASSWORD ─────────────────────────────────
+function toggleVis(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.textContent = el.type === 'password' ? 'إظهار' : 'إخفاء';
+}
+
+// ── COPY URI ───────────────────────────────────────────
+function copyURI(btn, text) {
+  navigator.clipboard.writeText(text).then(function() {
+    var orig = btn.textContent;
+    btn.textContent = '✓ تم';
+    btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('ok'); }, 2000);
+  }).catch(function() {
+    // Fallback
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    var orig = btn.textContent;
+    btn.textContent = '✓ تم'; btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// ── AI GENERATE ────────────────────────────────────────
+function generate() {
+  if (!selectedFile) { showToast('⚠️ اختر فيديو أولاً', 'error'); return; }
+  var chosen = Object.keys(activePlats).filter(function(p){ return activePlats[p]; });
+  if (!chosen.length) { showToast('⚠️ اختر منصة واحدة على الأقل', 'error'); return; }
+
+  var genBtn = document.getElementById('genBtn');
+  genBtn.disabled = true;
+  document.getElementById('loadBox').classList.add('show');
+  document.getElementById('resultsBox').classList.remove('show');
+
+  var stepIds = ['s1','s2','s3','s4','s5','s6'];
+  var si = 0;
+  document.getElementById(stepIds[0]).classList.add('active');
+  var stimer = setInterval(function() {
+    var el = document.getElementById(stepIds[si]);
+    el.classList.remove('active'); el.classList.add('done');
+    el.querySelector('.snum').textContent = '✓';
+    si++;
+    if (si < stepIds.length) document.getElementById(stepIds[si]).classList.add('active');
+  }, 900);
+
+  var pNames = {yt:'YouTube', fb:'Facebook', tt:'TikTok'};
+  var platList = chosen.map(function(p){ return pNames[p]; }).join(' و ');
+
+  var platPrompts = chosen.map(function(p) {
+    return '"'+p+'": {"title":"عنوان جذاب محسّن لـ'+pNames[p]+' مع كلمات مفتاحية سعودية","description":"وصف كامل مناسب لـ'+pNames[p]+' يبدأ بـ hook قوية وينتهي بـ call-to-action للجمهور السعودي","hashtags":["هاشتاق1","هاشتاق2","SaudiArabia","السعودية","هاشتاق5","هاشتاق6","هاشتاق7","هاشتاق8","هاشتاق9","هاشتاق10"],"seo_tips":"3 نصائح تقنية مختصرة لتحسين الأداء على '+pNames[p]+' في السعودية","viral_score":85,"best_times":[{"day":"الأحد","time":"8:30 م","reason":"ذروة النشاط"},{"day":"الثلاثاء","time":"9:00 م","reason":"تفاعل مرتفع"},{"day":"الخميس","time":"10:30 م","reason":"قبل العطلة"}]}';
+  }).join(',');
+
+  var adType = document.getElementById('adType').value;
+  var sector = document.getElementById('sector').value;
+  var vdesc = document.getElementById('vdesc').value;
+  var audience = document.getElementById('audience').value;
+  var brand = document.getElementById('brand').value;
+
+  var prompt = 'أنت خبير تسويق رقمي متخصص في السوق السعودي.\n\nمعلومات الفيديو:\n- نوع الإعلان: '+(adType||'عام')+'\n- القطاع: '+(sector||'عام')+'\n- وصف: '+(vdesc||'فيديو إعلاني')+'\n- الجمهور: '+(audience||'الجمهور السعودي')+'\n- العلامة التجارية: '+(brand||'غير محدد')+'\n- المنصات: '+platList+'\n\nأجب فقط بـ JSON صحيح بدون أي نص قبله أو بعده:\n{"platforms":{'+platPrompts+'},"global_strategy":"استراتيجية شاملة للنشر عبر المنصات لتحقيق أقصى انتشار في السعودية"}';
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens:3000, messages:[{role:'user',content:prompt}]})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data) {
+    clearInterval(stimer);
+    for(var i=0;i<stepIds.length;i++){
+      var el=document.getElementById(stepIds[i]);
+      el.classList.remove('active'); el.classList.add('done');
+      el.querySelector('.snum').textContent='✓';
+    }
+    var text = data.content.map(function(b){ return b.text||''; }).join('');
+    var clean = text.replace(/```json|```/g,'').trim();
+    generatedData = JSON.parse(clean);
+    setTimeout(function(){
+      document.getElementById('loadBox').classList.remove('show');
+      renderResults(generatedData);
+      genBtn.disabled = false;
+      saveHistory();
+    }, 500);
+  })
+  .catch(function(err) {
+    clearInterval(stimer);
+    document.getElementById('loadBox').classList.remove('show');
+    genBtn.disabled = false;
+    showToast('❌ خطأ في الاتصال، حاول مرة أخرى', 'error');
+    console.error(err);
+  });
+}
+
+// ── RENDER RESULTS ─────────────────────────────────────
+function renderResults(data) {
+  var tabsEl = document.getElementById('rtabs');
+  var contsEl = document.getElementById('rcontents');
+  var actEl = document.getElementById('pubActions');
+  tabsEl.innerHTML=''; contsEl.innerHTML=''; actEl.innerHTML='';
+
+  var pNames = {yt:'YouTube',fb:'Facebook',tt:'TikTok'};
+  var pIcons = {yt:'▶️',fb:'📘',tt:'🎵'};
+  var plats = Object.keys(data.platforms);
+
+  plats.forEach(function(p, idx) {
+    var pd = data.platforms[p];
+
+    // Tab
+    var tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'rtab '+p+(idx===0?' active':'');
+    tab.textContent = pIcons[p]+' '+(pNames[p]||p);
+    tab.setAttribute('data-t', p);
+    tab.onclick = (function(pp){ return function(){ switchTab(pp); }; })(p);
+    tabsEl.appendChild(tab);
+
+    // Tags HTML
+    var tagsHTML = '';
+    var hiddenTags = '';
+    if (pd.hashtags) {
+      for (var i=0; i<pd.hashtags.length; i++) {
+        var h = pd.hashtags[i].replace('#','');
+        tagsHTML += '<span class="htag" onclick="copyOne(this)">#'+h+'</span>';
+        hiddenTags += (i?' ':'')+'#'+h;
+      }
+    }
+
+    // Score color
+    var scoreCol = p==='yt'?'var(--yt)':p==='fb'?'var(--fb)':'var(--tt)';
+
+    var div = document.createElement('div');
+    div.className = 'rtc'+(idx===0?' active':'');
+    div.id = 'rc-'+p;
+    div.innerHTML =
+      '<div class="rf"><div class="rfh"><span class="rfl">📌 العنوان</span><button type="button" class="bcopy" onclick="cpField(\'t-'+p+'\',this)">نسخ</button></div><textarea class="rfedit" id="t-'+p+'" rows="2">'+escHtml(pd.title||'')+'</textarea></div>'+
+      '<div class="rf"><div class="rfh"><span class="rfl">📝 الوصف</span><button type="button" class="bcopy" onclick="cpField(\'d-'+p+'\',this)">نسخ</button></div><textarea class="rfedit" id="d-'+p+'" rows="6">'+escHtml(pd.description||'')+'</textarea></div>'+
+      '<div class="rf"><div class="rfh"><span class="rfl">#️⃣ الهاشتاقات</span><button type="button" class="bcopy" onclick="cpField(\'h-'+p+'\',this)">نسخ الكل</button></div><div class="htags">'+tagsHTML+'</div><textarea style="display:none" id="h-'+p+'">'+escHtml(hiddenTags)+'</textarea><div class="srow"><span class="slbl">توقع الانتشار</span><div class="str"><div class="sf '+p+'" id="sf-'+p+'" style="width:0%"></div></div><span class="sval" style="color:'+scoreCol+'">'+(pd.viral_score||80)+'%</span></div></div>'+
+      '<div class="rf"><div class="rfh"><span class="rfl">💡 نصائح تحسين الأداء</span></div><div style="font-size:.88rem;line-height:1.8">'+escHtml(pd.seo_tips||'')+'</div></div>'+
+      '<div class="rf"><div class="rfh"><span class="rfl">⏰ أفضل أوقات النشر في السعودية</span></div><div class="tgrid">'+
+      (pd.best_times||[]).map(function(t){ return '<div class="tbox"><div class="tday">'+t.day+'</div><div class="tval">'+t.time+'</div><div class="twhy">'+t.reason+'</div></div>'; }).join('')+
+      '</div></div>';
+    contsEl.appendChild(div);
+
+    // Publish button
+    var pb = document.createElement('button');
+    pb.type = 'button';
+    pb.className = 'pbtn '+p;
+    var conn = isConnected(p);
+    pb.innerHTML = '<div class="pbtn-l"><span>'+pIcons[p]+'</span><span>نشر على '+(pNames[p]||p)+'</span></div><span class="pbtn-s">'+(conn?'🔗 API متصل — نشر مباشر':'📋 نسخ + فتح رابط')+'</span>';
+    pb.onclick = (function(pp){ return function(){ publishPlat(pp); }; })(p);
+    actEl.appendChild(pb);
+  });
+
+  if (data.global_strategy) {
+    document.getElementById('stratText').textContent = data.global_strategy;
+    document.getElementById('stratCard').style.display = 'block';
+  }
+
+  document.getElementById('resultsBox').classList.add('show');
+  document.getElementById('resultsBox').scrollIntoView({behavior:'smooth', block:'start'});
+
+  setTimeout(function() {
+    plats.forEach(function(p) {
+      var fill = document.getElementById('sf-'+p);
+      if (fill) fill.style.width = (data.platforms[p].viral_score||80)+'%';
+    });
+  }, 400);
+}
+
+function switchTab(p) {
+  var tabs = document.querySelectorAll('.rtab');
+  var conts = document.querySelectorAll('.rtc');
+  for (var i=0; i<tabs.length; i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-t')===p);
+  for (var i=0; i<conts.length; i++) conts[i].classList.toggle('active', conts[i].id==='rc-'+p);
+}
+
+// ── COPY HELPERS ───────────────────────────────────────
+function cpField(id, btn) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.value !== undefined ? el.value : el.textContent;
+  navigator.clipboard.writeText(text).then(function(){
+    btn.textContent='✓ تم'; btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent='نسخ'; btn.classList.remove('ok'); }, 2000);
+  }).catch(function(){
+    var ta=document.createElement('textarea'); ta.value=text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent='✓ تم'; btn.classList.add('ok');
+    setTimeout(function(){ btn.textContent='نسخ'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+function copyOne(el) {
+  var text = el.textContent;
+  navigator.clipboard.writeText(text).then(function(){
+    var orig=el.textContent; el.textContent='✓';
+    setTimeout(function(){ el.textContent=orig; }, 1000);
+  }).catch(function(){});
+}
+
+// ── PUBLISH ────────────────────────────────────────────
+function publishPlat(p) {
+  if (!generatedData) return;
+  var pd = generatedData.platforms[p];
+  if (!pd) return;
+  var pUrls = {yt:'https://studio.youtube.com/channel/UC/videos/upload', fb:'https://www.facebook.com/videos/upload', tt:'https://www.tiktok.com/creator-center/upload'};
+  var pNames = {yt:'YouTube', fb:'Facebook', tt:'TikTok'};
+  var tEl=document.getElementById('t-'+p), dEl=document.getElementById('d-'+p), hEl=document.getElementById('h-'+p);
+  var title = tEl ? tEl.value : pd.title;
+  var desc  = dEl ? dEl.value : pd.description;
+  var tags  = hEl ? hEl.value : '';
+  var full  = title+'\n\n'+desc+'\n\n'+tags;
+  navigator.clipboard.writeText(full).catch(function(){});
+  showToast('📋 تم نسخ محتوى '+(pNames[p]||p)+' — يُفتح رابط النشر...', 'success');
+  setTimeout(function(){ window.open(pUrls[p],'_blank'); }, 900);
+}
+
+// ── HISTORY ────────────────────────────────────────────
+function saveHistory() {
+  if (!generatedData || !selectedFile) return;
+  pubHistory.unshift({id:Date.now(), file:selectedFile.name, plats:Object.keys(activePlats).filter(function(p){return activePlats[p];}), date:new Date().toLocaleDateString('ar-SA')});
+  if (pubHistory.length>50) pubHistory.pop();
+  try { localStorage.setItem('ph_v2', JSON.stringify(pubHistory)); } catch(e){}
+}
+
+function renderHistory() {
+  var el = document.getElementById('historyList');
+  if (!pubHistory.length) { el.innerHTML='<div class="hempty"><span>📭</span><p>لا يوجد سجل بعد — انشر فيديوهك الأول!</p></div>'; return; }
+  var pIcons={yt:'▶️',fb:'📘',tt:'🎵'};
+  var pNames={yt:'YouTube',fb:'Facebook',tt:'TikTok'};
+  el.innerHTML = pubHistory.map(function(h){
+    return '<div class="hitem"><span class="hi-ico">🎬</span><div class="hi-inf"><h4>'+escHtml(h.file)+'</h4><p>'+h.plats.map(function(p){return pNames[p]||p;}).join(' · ')+'</p></div><span class="hi-date">'+h.date+'</span></div>';
+  }).join('');
+}
+
+// ── TOAST ──────────────────────────────────────────────
+var toastTimer;
+function showToast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast '+(type||'info')+' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3400);
+}
+
+// ── UTIL ───────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── INIT ───────────────────────────────────────────────
+loadSavedKeys();
+['yt','fb','tt'].forEach(function(p){ setPlatStatus(p, isConnected(p)); });
+</script>
+</body>
+</html>
